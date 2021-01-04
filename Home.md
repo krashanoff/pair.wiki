@@ -12,7 +12,7 @@ Only notable point within the frontend code is its handling of websockets within
 
 ```jsx
 // Websocket for all communication.
-const ws = useRef(props.ws || null);
+const ws = useRef(null);
 
 // Create a websocket to communicate to other
 // editors if one does not exist already.
@@ -46,4 +46,10 @@ to the server, which then forwards the same packet to every other connected clie
 }
 ```
 
-So when all active clients send an `IAM` packet, they update their existing cache of connected users.
+## Event Types
+* `IAM`: Someone is announcing their presence. Forwarded to all clients.
+* `LEAVE`: Someone left. Forwarded to all clients.
+* `WRITE`: Someone wrote to their own editor or someone else's editor.
+* `TRYWRITE`: Someone wants to write to another editor. Acknowledged by the server and relayed to clients as a `WRITE` if accepted.
+
+What this means is that when all active clients send an `IAM` packet, they update their existing cache of connected users. When one active client sends a `WRITE`, it isn't acknowledged by even its own version of the editor until it is cleared to the server.
